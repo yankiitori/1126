@@ -1,0 +1,22 @@
+{
+  "name": "vibe-code",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix watertouch run dev",
+    "dev:legacy": "vite --host 0.0.0.0",
+    "dev:examples": "npm --prefix watertouch run dev",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "https:setup": "node watertouch/setup-https.mjs --trust",
+    "https:trust": "node watertouch/trust-https.mjs",
+    "dev:parlour": "npm --prefix cartoon-parlour run dev",
+    "https:setup:parlour": "node cartoon-parlour/setup-https.mjs --trust",
+    "https:trust:parlour": "node cartoon-parlour/trust-https.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vite": "^8.3.5"
+  }
+}

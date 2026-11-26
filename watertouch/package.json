@@ -1,0 +1,13 @@
+{
+  "name": "watertouch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs",
+    "test": "node --test cap-interaction.test.mjs rubber-physics.test.mjs",
+    "https:setup": "node setup-https.mjs --trust",
+    "https:trust": "node trust-https.mjs"
+  }
+}

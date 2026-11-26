@@ -1,0 +1,13 @@
+{
+  "name": "pink-parlour",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node serve.mjs",
+    "build": "node build.mjs",
+    "test": "node --test gestures.test.mjs person.test.mjs eye-state.test.mjs camera-pipeline.test.mjs",
+    "https:setup": "node setup-https.mjs --trust",
+    "https:trust": "node trust-https.mjs"
+  }
+}

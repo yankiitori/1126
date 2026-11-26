@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171528"><title>고무 인간 — Digital Nature</title><link rel="stylesheet" href="./rubber.css"></head>
+<body><video id="camera" playsinline muted hidden></video><canvas id="scene" aria-label="고무처럼 늘어나는 얼굴 카메라"></canvas><canvas id="mask" aria-hidden="true"></canvas><canvas id="cursor" aria-hidden="true"></canvas>
+<header><a href="./">예제 선택</a><b>고무 인간<span>RUBBER HUMAN</span></b><span id="status" role="status">카메라 대기 중</span></header>
+<main><section id="welcome"><p class="eyebrow">A LITTLE STRETCH. A LOT OF SMILES.</p><h1>오늘은 조금<br><em>늘어나도 돼.</em></h1><p>얼굴 위에서 엄지와 검지를 맞대고,<br>쭈욱 당겨 보세요. 놓으면 탱글!</p><button id="start">카메라 시작하기</button><small>카메라 영상은 기기 안에서만 처리됩니다.</small><div class="rubber-demo" aria-hidden="true">☺</div></section><p id="error" role="alert" hidden></p></main>
+<footer><p id="hint">PINCH · STRETCH · RELEASE</p><div><button id="reset">원래대로</button><button id="stop" hidden>카메라 끄기</button></div></footer>
+<script type="module" src="./rubber.js?v=5"></script></body></html>

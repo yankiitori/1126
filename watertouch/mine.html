@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MineCraft — Digital Nature</title><link rel="stylesheet" href="./mine.css?v=4"></head>
+<body>
+<video id="camera" hidden muted playsinline></video>
+<canvas id="view" aria-label="카메라 화면"></canvas><canvas id="tool" aria-hidden="true"></canvas>
+<header><a href="./">예제 선택</a><strong>MineCraft</strong><button id="stop" hidden>카메라 끄기</button></header>
+<main id="intro"><h1>MineCraft</h1><p>카메라 속 공간에서 도구를 골라 보세요.</p><button id="start">카메라 시작하기</button><p id="error" role="alert" hidden></p><small>카메라 영상은 기기 안에서 처리됩니다.</small></main>
+<div id="hud" hidden><button id="aim" aria-label="선택한 도구 휘두르기"><i></i></button><footer><output id="hits" aria-label="명중 횟수">0 / 5</output><p id="hint"></p><nav aria-label="인벤토리">
+<button data-tool="0" aria-pressed="true"><kbd>1</kbd><span aria-hidden="true">⚔</span>검</button>
+<button data-tool="1" aria-pressed="false"><kbd>2</kbd><span aria-hidden="true">⛏</span>다이아 곡괭이</button>
+<button data-tool="2" aria-pressed="false"><kbd>3</kbd><span aria-hidden="true">✦</span>횃불</button>
+</nav></footer></div>
+<section id="game-over" role="dialog" aria-labelledby="game-over-title" hidden><div><h2 id="game-over-title">Game over!</h2><button id="respawn" type="button">Respawn</button></div></section>
+<script type="module" src="./mine.js?v=4"></script></body></html>

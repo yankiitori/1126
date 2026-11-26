@@ -2,8 +2,9 @@ import {defineConfig} from 'vite';
 import {ensureDevelopmentHTTPS} from './watertouch/dev-https.mjs';
 
 export default defineConfig(({command,isPreview})=>{
- if(command!=='serve'||isPreview)return {};
- return {server:{
+ const base='/1126/';
+ if(command!=='serve'||isPreview)return {base};
+ return {base,server:{
   host:'0.0.0.0',
   https:ensureDevelopmentHTTPS(),
   port:5173,

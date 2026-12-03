@@ -68,3 +68,67 @@ MediaPipe 기본 얼굴 모델은 혀 전용 랜드마크를 제공하지 않으
 ### 고무 인간 모델 로딩 호환성
 
 MediaPipe 0.10.21의 WASM 로더는 `importScripts()`를 사용하므로 `rubber-worker.js`는 classic Worker로 생성합니다. Vision API는 Worker 안에서 동적 `import()`로 불러옵니다. Worker를 `type: 'module'`로 변경하면 모델 초기화가 실패합니다. 준비 화면에는 얼굴/손 모델 로딩 단계를 표시하고, 실제 오류 상세는 브라우저 콘솔에 남깁니다.
+
+## Supabase 포스트잇 방명록
+
+홈 우상단 **방명록** 버튼으로 `guestbook.html`에 이동합니다. 이름(20자)과 글(500자)을 작성하면 Supabase에 저장한 결과가 즉시 포스트잇으로 표시됩니다. 다른 방문자의 새 글은 Supabase Realtime으로 받습니다. 최신 30개부터 표시하고 **이전 방명록 더 보기**로 더 읽을 수 있습니다. 실시간 연결이 지연되면 30초마다 확인하며, 탭으로 돌아오거나 네트워크가 복구되어도 새 글을 확인합니다.
+
+### 1. Supabase SQL 실행 — 프로젝트 소유자가 한 번 진행
+
+1. [Supabase Dashboard](https://supabase.com/dashboard)에서 Project URL이 `https://rtihwwawgjfnlfnxjmwu.supabase.co`인 프로젝트를 엽니다.
+2. 왼쪽 **SQL Editor** → **New query**를 누릅니다.
+3. [supabase/guestbook.sql](./supabase/guestbook.sql)의 전체 내용을 복사해 붙여넣고 **Run**을 누릅니다.
+4. 성공 표시를 확인합니다. **Table Editor**에서 `public.guestbook_entries` 테이블과 `id`, `name`, `message`, `created_at` 열이 생겼는지 확인합니다.
+5. SQL이 테이블의 RLS, 공개 SELECT/INSERT 정책, Realtime publication까지 설정합니다. 추가 서버나 로그인 설정은 필요 없습니다. 다시 실행해도 기존 글을 삭제하지 않습니다.
+
+브라우저 공개 키에는 테이블을 만드는 관리 권한이 없기 때문에 이 SQL 실행은 소유자가 Dashboard에서 해야 합니다. 테이블 생성 전에는 방명록 화면에 설정 안내가 표시됩니다.
+
+### 2. 연결 정보 — 이미 반영됨
+
+[guestbook-config.js](./guestbook-config.js)에 전달받은 Project URL과 `sb_publishable_` 키를 반영했습니다. 별도의 `.env`나 GitHub Secrets 설정은 필요 없습니다. 이 파일은 브라우저에 공개되며, RLS와 데이터베이스 권한이 접근을 제어합니다. `secret` 또는 `service_role` 키로 바꾸지 마세요.
+
+Supabase SDK 2.120.0과 MIT 라이선스는 `vendor/`에 포함되어 있어 실행 시 SDK용 CDN에 연결하지 않습니다. 데이터 읽기/쓰기와 실시간 연결은 Supabase에 직접 연결합니다.
+
+### 3. 로컬 확인
+
+```sh
+npm --prefix watertouch test
+npm --prefix watertouch run build
+npm --prefix watertouch run dev
+```
+
+개발 서버가 출력한 Local 주소를 열고 홈 우상단의 **방명록**을 누릅니다. 기존 Digital Nature HTTPS 개발 서버를 사용합니다.
+
+### 4. GitHub Pages 배포
+
+기존 `.github/workflows/deploy-pages.yml`은 최상위 놀이터를 빌드하고 있었습니다. 선택한 **Digital Nature**가 배포되도록 `npm --prefix watertouch run build`와 `watertouch/dist`로 수정했습니다. 이 workflow가 동작하면 저장소 루트의 Pages 화면은 Digital Nature가 됩니다.
+
+1. GitHub 저장소 **Settings → Pages → Build and deployment → Source**가 **GitHub Actions**인지 확인합니다.
+2. 변경한 소스 파일만 커밋하고 `main`에 푸시합니다. 다른 프로젝트의 작업은 함께 커밋하지 않아도 됩니다. 저장소 루트에서 다음 명령을 사용할 수 있습니다.
+
+   ```sh
+   git add .github/workflows/deploy-pages.yml watertouch/guestbook* watertouch/supabase/guestbook.sql watertouch/vendor watertouch/index.html watertouch/nature.css watertouch/build.mjs watertouch/serve.mjs watertouch/package.json watertouch/README.md
+   git commit -m "Add Digital Nature Supabase guestbook"
+   git push origin main
+   ```
+
+3. 저장소 **Actions → Deploy to GitHub Pages**에서 배포 성공을 확인합니다. 이미 커밋을 푸시한 경우 **Run workflow**로 재배포할 수도 있습니다.
+4. 사이트: <https://yankiitori.github.io/1126/>. 방명록 직접 주소: <https://yankiitori.github.io/1126/guestbook.html>. 이 주소는 배포 후 활성화됩니다. 파일과 링크가 상대 경로이므로 Pages의 `/1126/` 하위 경로에서도 동작합니다.
+
+이 작업에서 커밋·푸시와 원격 배포는 실행하지 않았습니다. 빌드는 정적 파일만 생성하며, 배포 서버는 GitHub Pages와 Supabase 두 곳입니다.
+
+### 5. 실제 저장 및 실시간 확인
+
+1. 방명록에 이름과 글을 입력하고 **작성하기**를 누릅니다. 새 포스트잇이 즉시 생기는지 확인합니다.
+2. 새로고침해 같은 글이 남아 있는지 확인합니다.
+3. 다른 브라우저 또는 휴대폰에서 방명록을 열어두고 글을 작성합니다. 다른 화면에도 새로고침 없이 같은 포스트잇이 한 번만 생기는지 확인합니다.
+4. Supabase **Table Editor → guestbook_entries**에서 같은 행을 확인합니다.
+5. 실시간 반영이 안 되면 **Database → Publications → supabase_realtime**에서 `guestbook_entries`가 포함됐는지 확인합니다. SQL이 이미 이 설정을 수행합니다.
+
+오류가 나면 화면의 안내를 먼저 확인하세요. 테이블 관련 안내는 SQL 전체 실행, 권한 관련 안내는 SQL의 RLS와 GRANT 설정 재실행으로 점검합니다. 저장 실패 시 입력은 지워지지 않으며, 저장 응답이 유실된 후 재시도해도 같은 UUID를 사용해 중복 생성을 방지합니다. 글은 HTML로 실행하지 않고 텍스트로 표시합니다.
+
+### 운영
+
+로그인 없이 누구나 읽고 작성할 수 있는 공개 방명록입니다. 방문자는 기존 글을 수정·삭제하거나 작성 시간을 지정할 수 없습니다. 관리자는 Supabase Table Editor에서 부적절한 글을 삭제할 수 있습니다. 삭제 내역은 방명록 페이지를 새로 열면 반영됩니다. 공개 쓰기 권한 자체는 자동 작성이나 도배를 제한하지 않으므로 필요해지면 Supabase 안에서 추가 제한을 설계할 수 있습니다.
+
+참고: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes), [브라우저 직접 연결](https://supabase.com/kb/faqs/database/frontend-without-backend).

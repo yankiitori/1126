@@ -115,7 +115,7 @@ npm --prefix watertouch run dev
 3. 저장소 **Actions → Deploy to GitHub Pages**에서 배포 성공을 확인합니다. 이미 커밋을 푸시한 경우 **Run workflow**로 재배포할 수도 있습니다.
 4. 사이트: <https://yankiitori.github.io/1126/>. 방명록 직접 주소: <https://yankiitori.github.io/1126/guestbook.html>. 이 주소는 배포 후 활성화됩니다. 파일과 링크가 상대 경로이므로 Pages의 `/1126/` 하위 경로에서도 동작합니다.
 
-이 작업에서 커밋·푸시와 원격 배포는 실행하지 않았습니다. 빌드는 정적 파일만 생성하며, 배포 서버는 GitHub Pages와 Supabase 두 곳입니다.
+방명록은 main에 커밋·푸시하여 GitHub Pages에 배포했습니다. 빌드는 정적 파일만 생성하며, 배포 서버는 GitHub Pages와 Supabase 두 곳입니다.
 
 ### 5. 실제 저장 및 실시간 확인
 
@@ -132,3 +132,12 @@ npm --prefix watertouch run dev
 로그인 없이 누구나 읽고 작성할 수 있는 공개 방명록입니다. 방문자는 기존 글을 수정·삭제하거나 작성 시간을 지정할 수 없습니다. 관리자는 Supabase Table Editor에서 부적절한 글을 삭제할 수 있습니다. 삭제 내역은 방명록 페이지를 새로 열면 반영됩니다. 공개 쓰기 권한 자체는 자동 작성이나 도배를 제한하지 않으므로 필요해지면 Supabase 안에서 추가 제한을 설계할 수 있습니다.
 
 참고: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes), [브라우저 직접 연결](https://supabase.com/kb/faqs/database/frontend-without-backend).
+
+
+### 인터넷 코어 테마와 손그림 방명록
+
+방명록 페이지는 꽃무늬 타일, 파스텔 메뉴, 창 형태의 작성 칸, 좌우 사이드바를 사용하는 초기 개인 홈페이지 스타일입니다. 홈의 큰 배너와 상단 탭에서 들어올 수 있습니다. **텍스트로 쓰기 / 펜으로 그리기** 중 선택하고 이름을 입력한 뒤 작성하세요. 펜은 마우스·터치를 지원하며 6가지 색상, 3가지 굵기, 지우개, 되돌리기, 전체 지우기를 제공합니다. 그림 설명은 선택 사항입니다.
+
+기존 데이터베이스에는 [guestbook-drawing.sql](./supabase/guestbook-drawing.sql)을 SQL Editor에서 한 번 실행합니다. 새 프로젝트는 업데이트된 [guestbook.sql](./supabase/guestbook.sql) 전체를 실행하면 됩니다. 공개 키로 그림용 열을 읽을 수 있는지와 INSERT 권한은 배포 전 확인합니다.
+
+그림은 외부 이미지 URL이나 HTML 대신 검증된 펜 좌표·굵기·색상의 JSON으로 저장합니다. 기존 텍스트 방명록은 유지됩니다. 빈 그림은 제출할 수 없고, 저장 실패 시 작성 내용은 남아 있습니다. 선 400개·좌표 6,000개·직렬화 140KB의 상한을 두며, 저장된 그림을 다시 그릴 때도 같은 검증을 적용합니다. 별도 Storage 버킷이나 서버는 사용하지 않습니다.
